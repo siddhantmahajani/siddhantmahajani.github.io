@@ -1,34 +1,63 @@
 /*--------------------------------------------------------------
-# CSS for Loader
+# Loader — Minimal centered bar (dark / GitHub Dark)
 --------------------------------------------------------------*/
 
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Mono&display=swap');
+#overlay {
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
+  background: #0d1117;
+  pointer-events: none;
+}
 
-#overlay{
-    position:absolute;
-    z-index:99999;
-    top:0;
-    left:0;
-    bottom:0;
-    right:0;
-    background: #FDF6E3;
-    transition: 1s 0.4s;
-  }
-  #progress{
-    height:1px;
-    background: #073642;
-    position:absolute;
-    width:0;
-    top:50%;
-  }
-  #progstat{
-    font-size:0.7em;
-    font-family: "Noto Sans Mono", monospace;
-    letter-spacing: 3px;
-    position:absolute;
-    top:50%;
-    margin-top:-40px;
-    width:100%;
-    text-align:center;
-    color: #CB4B16;
-  }
+/* Initials above the bar */
+#overlay::before {
+  content: "sm.";
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: #58a6ff;
+  position: fixed;
+  top: calc(50% - 20px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Progress track */
+#overlay::after {
+  content: "";
+  position: fixed;
+  top: calc(50% + 8px);
+  left: calc(50% - 120px);
+  width: 240px;
+  height: 1px;
+  background: #30363d;
+  z-index: 0;
+}
+
+#ds-canvas { display: none; }
+
+#ds-progress {
+  position: fixed;
+  top: calc(50% + 8px);
+  left: calc(50% - 120px);
+  height: 1px;
+  width: 0px;
+  background: #58a6ff;
+  transition: width 0.4s ease;
+  z-index: 1;
+}
+
+#overlay.loader-exit {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+html:not(.page-ready) #container,
+html:not(.page-ready) #site-nav {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  will-change: opacity, transform;
+}

@@ -1,32 +1,37 @@
-;(function(){
-    function id(v){return document.getElementById(v); }
-    function loadbar() {
-      var ovrl = id("overlay"),
-          prog = id("progress"),
-          stat = id("progstat"),
-          img = document.images,
-          c = 0;
-          tot = img.length;
-  
-      function imgLoaded(){
-        c += 1;
-        var perc = ((100/tot*c) << 0) +"%";
-        prog.style.width = perc;
-        stat.innerHTML = perc;
-        if(c===tot) return doneLoading();
-      }
-      function doneLoading(){
-        ovrl.style.opacity = 0;
-        setTimeout(function(){ 
-          ovrl.style.display = "none";
-        }, 1200);
-      }
-      for(var i=0; i<tot; i++) {
-        var tImg     = new Image();
-        tImg.onload  = imgLoaded;
-        tImg.onerror = imgLoaded;
-        tImg.src     = img[i].src;
-      }    
+;(function () {
+  var overlay = document.getElementById('overlay');
+  var progEl  = document.getElementById('ds-progress');
+  if (!overlay) return;
+
+  var BAR_W = 240;
+  function setProgress(p) {
+    if (progEl) progEl.style.width = (Math.min(p, 1) * BAR_W) + 'px';
+  }
+
+  function dismiss() {
+    setProgress(1);
+    setTimeout(function () {
+      overlay.classList.add('loader-exit');
+      setTimeout(function () { document.documentElement.classList.add('page-ready'); }, 100);
+      setTimeout(function () { overlay.style.display = 'none'; }, 600);
+    }, 100);
+  }
+
+  var imgs = Array.from(document.images).filter(function (img) { return !img.complete; });
+
+  if (!imgs.length) {
+    setTimeout(dismiss, 200);
+    return;
+  }
+
+  var total = imgs.length, loaded = 0;
+  imgs.forEach(function (img) {
+    function onLoad() {
+      loaded++;
+      setProgress(loaded / total);
+      if (loaded >= total) setTimeout(dismiss, 100);
     }
-    document.addEventListener('DOMContentLoaded', loadbar, false);
-  }());
+    img.addEventListener('load', onLoad);
+    img.addEventListener('error', onLoad);
+  });
+})();
